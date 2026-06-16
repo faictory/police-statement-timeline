@@ -1,0 +1,22 @@
+name: Tag CI
+
+on:
+  push:
+    tags:
+      - '*'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Toolchain install. A bare runner has no Node, so this runs before any
+      # 'make' target. Extension point for other languages: branch here.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - run: make check
+
+      - run: make test
