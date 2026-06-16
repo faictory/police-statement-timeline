@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>police-statement-timeline</title>
+  </head>
+  <body>
+    <main>
+      <h1>police-statement-timeline</h1>
+      <!-- [client-web spike] Stable hooks the smoke drives. The build phase shapes
+           the real UI; keep these ids stable or update tests/smoke.spec.ts. -->
+      <input id="file-input" type="file" />
+      <button id="run">Run</button>
+      <section id="results" aria-live="polite"></section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
