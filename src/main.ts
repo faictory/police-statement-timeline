@@ -1,5 +1,6 @@
 import { buildTimeline } from './timeline'
 import { render, displayError } from './render'
+import { serializeToJSON, serializeToMarkdown } from './serializers'
 import type { BuildResult } from './types'
 
 let currentResult: BuildResult | null = null
@@ -67,6 +68,30 @@ document.addEventListener('DOMContentLoaded', () => {
       exportJsonBtn.disabled = true
       exportMdBtn.disabled = true
     }
+  })
+
+  exportJsonBtn.addEventListener('click', () => {
+    if (!currentResult) return
+    const serialized = serializeToJSON(currentResult)
+    const blob = new Blob([serialized], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'timeline.json'
+    link.click()
+    URL.revokeObjectURL(url)
+  })
+
+  exportMdBtn.addEventListener('click', () => {
+    if (!currentResult) return
+    const serialized = serializeToMarkdown(currentResult)
+    const blob = new Blob([serialized], { type: 'text/markdown' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'timeline.md'
+    link.click()
+    URL.revokeObjectURL(url)
   })
 })
 
