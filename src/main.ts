@@ -1,18 +1,79 @@
-// [client-web spike] App entrypoint. Skeleton wiring: read the uploaded file, run
-// the (placeholder) tool logic, render the result into #results. The build phase
-// replaces processInput + the rendering with the real tool.
-import { processInput } from './logic'
+import { buildTimeline } from './timeline'
+import { render, displayError } from './render'
+import type { BuildResult } from './types'
 
-const fileInput = document.querySelector<HTMLInputElement>('#file-input')!
-const runButton = document.querySelector<HTMLButtonElement>('#run')!
-const results = document.querySelector<HTMLElement>('#results')!
+let currentResult: BuildResult | null = null
 
-runButton.addEventListener('click', async () => {
-  const file = fileInput.files?.[0]
-  if (!file) {
-    results.textContent = 'No file selected.'
-    return
-  }
-  const text = await file.text()
-  results.textContent = processInput(text)
+document.addEventListener('DOMContentLoaded', () => {
+  const statementInput = document.querySelector<HTMLTextAreaElement>(
+    '#statement-input'
+  )!
+  const cadFileInput = document.querySelector<HTMLInputElement>('#cad-file')!
+  const timezoneSelect = document.querySelector<HTMLSelectElement>(
+    '#timezone-select'
+  )!
+  const gapThresholdInput = document.querySelector<HTMLInputElement>(
+    '#gap-threshold'
+  )!
+  const buildBtn = document.querySelector<HTMLButtonElement>(
+    '#build-timeline-btn'
+  )!
+  const timelineElement = document.querySelector<HTMLElement>('#timeline')!
+  const summaryElement = document.querySelector<HTMLElement>('#summary')!
+  const errorElement = document.querySelector<HTMLElement>('#error')!
+  const exportJsonBtn = document.querySelector<HTMLButtonElement>(
+    '#export-json-btn'
+  )!
+  const exportMdBtn = document.querySelector<HTMLButtonElement>(
+    '#export-md-btn'
+  )!
+
+  buildBtn.addEventListener('click', async () => {
+    const statementText = statementInput.value
+    const cadFile = cadFileInput.files?.[0]
+
+    if (!cadFile) {
+      displayError(
+        'Please select a CAD file',
+        errorElement,
+        timelineElement,
+        summaryElement
+      )
+      exportJsonBtn.disabled = true
+      exportMdBtn.disabled = true
+      return
+    }
+
+    const cadCsvText = await cadFile.text()
+    const timezone = timezoneSelect.value
+    const gapThreshold = parseInt(gapThresholdInput.value, 10)
+
+    try {
+      const result = buildTimeline(
+        statementText,
+        cadCsvText,
+        timezone,
+        gapThreshold
+      )
+      currentResult = result
+      errorElement.textContent = ''
+      render(result, timelineElement, summaryElement)
+      exportJsonBtn.disabled = false
+      exportMdBtn.disabled = false
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'An unknown error occurred'
+      displayError(message, errorElement, timelineElement, summaryElement)
+      exportJsonBtn.disabled = true
+      exportMdBtn.disabled = true
+    }
+  })
 })
+
+export function getCurrentResult(): BuildResult | null {
+  return currentResult
+}
+
+export function setCurrentResult(result: BuildResult): void {
+  currentResult = result
+}
