@@ -7,13 +7,74 @@
   </head>
   <body>
     <main>
-      <h1>police-statement-timeline</h1>
-      <!-- [client-web spike] Stable hooks the smoke drives. The build phase shapes
-           the real UI; keep these ids stable or update tests/smoke.spec.ts. -->
-      <input id="file-input" type="file" />
-      <button id="run">Run</button>
-      <section id="results" aria-live="polite"></section>
+      <h1>Police Statement Timeline</h1>
+
+      <section>
+        <h2>Input</h2>
+
+        <div>
+          <label for="statement-input">Police Statements</label>
+          <textarea id="statement-input"></textarea>
+        </div>
+
+        <div>
+          <label for="cad-file">CAD File (CSV)</label>
+          <input type="file" id="cad-file" accept=".csv" />
+        </div>
+
+        <div>
+          <label for="timezone-select">Timezone</label>
+          <select id="timezone-select">
+            <option value="UTC">UTC</option>
+            <option value="America/Los_Angeles" selected>America/Los_Angeles</option>
+            <option value="America/New_York">America/New_York</option>
+            <option value="America/Chicago">America/Chicago</option>
+            <option value="America/Phoenix">America/Phoenix</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="gap-threshold">Gap Threshold (minutes)</label>
+          <input type="number" id="gap-threshold" value="15" />
+        </div>
+      </section>
+
+      <section>
+        <h2>Actions</h2>
+
+        <button id="build-timeline-btn">Build Timeline</button>
+        <button id="export-json-btn" disabled>Export JSON</button>
+        <button id="export-md-btn" disabled>Export Markdown</button>
+
+        <div>
+          <label for="import-json">Import JSON</label>
+          <input type="file" id="import-json" accept=".json" />
+        </div>
+      </section>
+
+      <section>
+        <h2>Results</h2>
+
+        <div id="summary"></div>
+
+        <table id="timeline">
+          <thead>
+            <tr>
+              <th>Time (TZ)</th>
+              <th>Raw Timestamp</th>
+              <th>Source</th>
+              <th>Incident ID</th>
+              <th>Description</th>
+              <th>Flags</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div id="error" role="alert"></div>
+      </section>
     </main>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
