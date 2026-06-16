@@ -1,6 +1,7 @@
 import { buildTimeline } from './timeline'
 import { render, displayError } from './render'
 import { serializeToJSON, serializeToMarkdown } from './serializers'
+import { importTimeline } from './importer'
 import type { BuildResult } from './types'
 
 let currentResult: BuildResult | null = null
@@ -27,6 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
   )!
   const exportMdBtn = document.querySelector<HTMLButtonElement>(
     '#export-md-btn'
+  )!
+  const importJsonInput = document.querySelector<HTMLInputElement>(
+    '#import-json'
   )!
 
   buildBtn.addEventListener('click', async () => {
@@ -92,6 +96,30 @@ document.addEventListener('DOMContentLoaded', () => {
     link.download = 'timeline.md'
     link.click()
     URL.revokeObjectURL(url)
+  })
+
+  importJsonInput.addEventListener('change', async () => {
+    const jsonFile = importJsonInput.files?.[0]
+
+    if (!jsonFile) {
+      return
+    }
+
+    try {
+      const jsonText = await jsonFile.text()
+      const result = importTimeline(jsonText)
+      currentResult = result
+      errorElement.textContent = ''
+      render(result, timelineElement, summaryElement)
+      exportJsonBtn.disabled = false
+      exportMdBtn.disabled = false
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'An unknown error occurred'
+      displayError(message, errorElement, timelineElement, summaryElement)
+      exportJsonBtn.disabled = true
+      exportMdBtn.disabled = true
+    }
   })
 })
 
