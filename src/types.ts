@@ -1,5 +1,10 @@
 export type EventSource = 'statement' | 'cad'
 
+export interface NormalizedTime {
+  normalized_time: string
+  raw_timestamp: string
+}
+
 export interface RawEvent {
   source: EventSource
   raw_timestamp: string

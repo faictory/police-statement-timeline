@@ -1,7 +1,4 @@
-export interface NormalizedTime {
-  normalized_time: string
-  raw_timestamp: string
-}
+import type { NormalizedTime } from './types'
 
 // Determines if a given date is in US DST period (2nd Sunday March to 1st Sunday November)
 function isUSTimezoneDST(year: number, month: number, day: number): boolean {
