@@ -178,6 +178,51 @@ describe('detectGaps', () => {
     expect(gaps[0].before).toBe('2026-03-31T10:20:00Z')
   })
 
+  it('raising threshold above largest gap removes all gap flags', () => {
+    const entries: TimelineEntry[] = [
+      {
+        normalized_time: '2026-03-31T10:00:00Z',
+        raw_timestamp: '10:00',
+        source: 'cad',
+        incident_id: '001',
+        description: 'CAD 1',
+        flags: [],
+      },
+      {
+        normalized_time: '2026-03-31T10:20:00Z',
+        raw_timestamp: '10:20',
+        source: 'cad',
+        incident_id: '001',
+        description: 'CAD 2',
+        flags: [],
+      },
+      {
+        normalized_time: '2026-03-31T10:50:00Z',
+        raw_timestamp: '10:50',
+        source: 'cad',
+        incident_id: '001',
+        description: 'CAD 3',
+        flags: [],
+      },
+    ]
+
+    // With threshold 15, both gaps (20 and 30 minutes) are flagged
+    const gapsLowThreshold = detectGaps(entries, 15)
+    expect(gapsLowThreshold).toHaveLength(2)
+    expect(entries[1].flags).toContain('gap')
+    expect(entries[2].flags).toContain('gap')
+
+    // Reset flags for next test
+    entries[1].flags = []
+    entries[2].flags = []
+
+    // With threshold 100, both gaps are now ignored (above the threshold)
+    const gapsHighThreshold = detectGaps(entries, 100)
+    expect(gapsHighThreshold).toHaveLength(0)
+    expect(entries[1].flags).not.toContain('gap')
+    expect(entries[2].flags).not.toContain('gap')
+  })
+
   it('handles edge case with single CAD event', () => {
     const entries: TimelineEntry[] = [
       {
