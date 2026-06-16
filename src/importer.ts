@@ -15,7 +15,7 @@ export function importTimeline(
     data = input
   }
 
-  if (!data || typeof data !== 'object') {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new Error('Expected JSON object')
   }
 
